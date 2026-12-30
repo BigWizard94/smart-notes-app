@@ -13,15 +13,35 @@ android {
         applicationId = "com.smartnotes"  
         minSdk = 26  
         targetSdk = 34  
-        versionCode = 7
-        versionName = "2.0.5"
+        versionCode = 8
+        versionName = "2.0.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { 
             useSupportLibrary = true 
         }  
     }
+    // Release signing for reproducible builds (F-Droid MR !64927).
+    // Credentials come from environment variables only — never committed.
+    // When they are absent (e.g. F-Droid's build servers), the release
+    // build stays unsigned, which is exactly what F-Droid expects: it
+    // builds unsigned, compares against the upstream signed APK
+    // (Binaries), and ships it with the upstream signature.
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("SIGNING_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("SIGNING_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (!System.getenv("SIGNING_KEYSTORE_PATH").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
