@@ -7,13 +7,14 @@ plugins {
 android {
     namespace = "com.smartnotes"
     compileSdk = 34
+    ndkVersion = "26.1.10909125"
 
     defaultConfig {  
         applicationId = "com.smartnotes"  
         minSdk = 26  
         targetSdk = 34  
-        versionCode = 2  // Incremented to represent Version 2
-        versionName = "2.0.0.0"  // Matches your true release name
+        versionCode = 3
+        versionName = "2.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { 
             useSupportLibrary = true 

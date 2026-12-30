@@ -11,12 +11,20 @@ class WhisperEngine(private val context: Context) {
     }
 
     fun initializeBrain() {
+        // The ggml model is not bundled in the F-Droid build (it is a large
+        // binary asset, not source). Never crash on startup when it is
+        // absent; offline transcription simply stays unavailable until a
+        // model is provided.
         val brainFile = File(context.filesDir, "ggml-tiny.en.bin")
         if (!brainFile.exists()) {
-            context.assets.open("ggml-tiny.en.bin").use { input ->
-                FileOutputStream(brainFile).use { output ->
-                    input.copyTo(output)
+            try {
+                context.assets.open("ggml-tiny.en.bin").use { input ->
+                    FileOutputStream(brainFile).use { output ->
+                        input.copyTo(output)
+                    }
                 }
+            } catch (e: Exception) {
+                // No bundled model: leave brainFile absent.
             }
         }
     }

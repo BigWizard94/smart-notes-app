@@ -1,0 +1,1 @@
+F-Droid readiness: added Gradle wrapper, pinned NDK, fixed manifest and backup settings, and made startup safe when no Whisper model is bundled.
