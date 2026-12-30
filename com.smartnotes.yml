@@ -1,24 +1,29 @@
 Categories:
-  - Productivity
+  - Note
   - Writing
 License: GPL-3.0-only
 AuthorName: Chase Lucas
 SourceCode: https://github.com/BigWizard94/smart-notes-app
 IssueTracker: https://github.com/BigWizard94/smart-notes-app/issues
-
-Summary: AI-powered decentralized voice and text notes.
-Description: |-
-    Smart Notes is a privacy-focused note-taking application designed for 
-    mobile-first users. It features a Bring Your Own Key (BYOK) model for 
-    AI integration and secure local storage.
-
+Changelog: https://github.com/BigWizard94/smart-notes-app/releases
+AutoName: Smart Notes
 RepoType: git
-Repo: https://github.com/BigWizard94/smart-notes-app
-
+Repo: https://github.com/BigWizard94/smart-notes-app.git
 Builds:
-  - versionName: "2.0"
-    versionCode: 2
-    commit: main
+  - versionName: '2.0.1'
+    versionCode: 3
+    commit: <full hash of the v2.0.1 tag>
     subdir: app
+    ndk: 26.1.10909125
     gradle:
       - yes
+AntiFeatures:
+  NonFreeNet:
+    en-US: |-
+      Optional bring-your-own-key AI features can connect to proprietary
+      third-party services (Groq, Google AI Studio, OpenAI) if the user
+      adds their own API key. Nothing is sent unless the user does so.
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: '2.0.1'
+CurrentVersionCode: 3
