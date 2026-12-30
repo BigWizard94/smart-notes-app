@@ -1,12 +1,13 @@
-Break free from corporate data harvesting and cloud subscriptions. Smart Notes is a 100% open-source, offline-capable productivity vault designed for power users, developers, and privacy advocates. 
+Break free from corporate data harvesting and cloud subscriptions. Smart Notes is a 100% open-source, offline-capable productivity vault designed for power users, developers, and privacy advocates.
 
 Built entirely from a mobile terminal environment, Smart Notes combines a raw hardware audio engine with a completely decentralized AI architecture. Your data, your keys, your rules.
 
-### CORE FEATURES:
-* **Native Offline Voice AI (in progress):** A natively compiled C++ NDK engine records raw 16kHz audio from your microphone. The Whisper model file is not bundled in this build, so offline transcription is not yet functional; the app runs fine without it.
-* **Bring Your Own Key (BYOK) Router:** Stop paying expensive monthly AI subscriptions. Plug in your own API keys for third-party services such as Groq, Google AI Studio, or OpenAI. Those services are non-free and have their own terms; nothing is sent to them unless you add a key and use the feature.
-* **Local Encrypted Vault:** All transcriptions, notes, and AI responses are secured inside a local SQLite Room Database. Your data never leaves your device unless you choose to export it.
-* **Generative Data Extraction:** Instantly command the AI to organize chaotic voice dumps, extract actionable to-dos, or query your previous notes as a personalized AI assistant.
-* **Strictly Open Source:** Licensed under GPL-3.0. No proprietary trackers, no forced telemetry, and no ad SDKs. 
-
-**Developed by Bigwizard Media.** Empowering users with transparent, decentralized, and locally hosted toolkits.
+<b>CORE FEATURES:</b>
+<ul>
+<li><b>Native Offline Voice AI (in progress):</b> A natively compiled C++ NDK engine records raw 16kHz audio from your microphone. The Whisper model file is not bundled in this build, so offline transcription is not yet functional; the app runs fine without it.</li>
+<li><b>Bring Your Own Key (BYOK) Router:</b> Stop paying expensive monthly AI subscriptions. Plug in your own API keys for third-party services such as Groq, Google AI Studio, or OpenAI. Those services are non-free and have their own terms; nothing is sent to them unless you add a key and use the feature.</li>
+<li><b>Local Encrypted Vault:</b> All transcriptions, notes, and AI responses are secured inside a local SQLite Room Database. Your data never leaves your device unless you choose to export it.</li>
+<li><b>Generative Data Extraction:</b> Instantly command the AI to organize chaotic voice dumps, extract actionable to-dos, or query your previous notes as a personalized AI assistant.</li>
+<li><b>Strictly Open Source:</b> Licensed under GPL-3.0. No proprietary trackers, no forced telemetry, and no ad SDKs.</li>
+</ul>
+<b>Developed by Bigwizard Media.</b> Empowering users with transparent, decentralized, and locally hosted toolkits.

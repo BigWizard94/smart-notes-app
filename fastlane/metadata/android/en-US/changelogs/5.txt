@@ -1,0 +1,1 @@
+Store description converted from Markdown to HTML for F-Droid, and R8 minification/resource shrinking enabled for release builds. No user-facing feature changes.
