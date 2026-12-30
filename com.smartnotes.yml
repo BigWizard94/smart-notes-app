@@ -10,9 +10,9 @@ AutoName: Smart Notes
 RepoType: git
 Repo: https://github.com/BigWizard94/smart-notes-app.git
 Builds:
-  - versionName: '2.0.1'
-    versionCode: 3
-    commit: <full hash of the v2.0.1 tag>
+  - versionName: '2.0.2'
+    versionCode: 4
+    commit: <full hash of the v2.0.2 tag>
     subdir: app
     ndk: 26.1.10909125
     gradle:
@@ -25,5 +25,5 @@ AntiFeatures:
       adds their own API key. Nothing is sent unless the user does so.
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: '2.0.1'
-CurrentVersionCode: 3
+CurrentVersion: '2.0.2'
+CurrentVersionCode: 4

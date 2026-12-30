@@ -1,0 +1,1 @@
+Build toolchain updated for JDK 21 (required by F-Droid): Kotlin 2.0.21, Room now processed with KSP instead of kapt, newer Android Gradle Plugin and Gradle. No user-facing changes.
