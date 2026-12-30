@@ -1,0 +1,1 @@
+Removed the unused native (NDK) Whisper stub and its offline-recording path at F-Droid reviewer request; voice capture now uses the device speech recognizer. No other feature changes.

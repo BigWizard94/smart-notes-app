@@ -31,11 +31,9 @@ fun SettingsScreen() {
 
     var apiKey by remember { mutableStateOf("") }
     var modelName by remember { mutableStateOf("") }
-    var offlineMode by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { settingsManager.apiKeyFlow.collect { apiKey = it ?: "" } }
     LaunchedEffect(Unit) { settingsManager.modelNameFlow.collect { modelName = it ?: "gemini-2.5-flash" } }
-    LaunchedEffect(Unit) { settingsManager.offlineModeFlow.collect { offlineMode = it } }
 
     Column(
         modifier = Modifier.fillMaxSize().background(Color.Black).padding(16.dp).verticalScroll(rememberScrollState()),
@@ -85,19 +83,6 @@ fun SettingsScreen() {
             colors = TextFieldDefaults.colors(focusedContainerColor = Color(0xFF0A0A0A), unfocusedContainerColor = Color(0xFF0A0A0A), focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent)
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth().border(1.dp, Color.DarkGray, RoundedCornerShape(4.dp)).padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text("LOCAL WHISPER AI", color = Color.White, fontFamily = FontFamily.Monospace)
-                Text("Process voice offline", color = Color.Gray, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-            }
-            Switch(checked = offlineMode, onCheckedChange = { offlineMode = it; scope.launch { settingsManager.saveOfflineMode(it) } }, colors = SwitchDefaults.colors(checkedThumbColor = Color.Green, checkedTrackColor = Color(0xFF0A0A0A)))
-        }
 
         Spacer(modifier = Modifier.height(32.dp))
 

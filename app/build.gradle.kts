@@ -8,22 +8,16 @@ plugins {
 android {
     namespace = "com.smartnotes"
     compileSdk = 34
-    ndkVersion = "26.1.10909125"
 
     defaultConfig {  
         applicationId = "com.smartnotes"  
         minSdk = 26  
         targetSdk = 34  
-        versionCode = 5
-        versionName = "2.0.3"
+        versionCode = 6
+        versionName = "2.0.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { 
             useSupportLibrary = true 
-        }  
-        externalNativeBuild {  
-            cmake {  
-                cppFlags += "-std=c++17"  
-            }  
         }  
     }
     buildTypes {
@@ -46,12 +40,6 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-    externalNativeBuild {
-        cmake {
-            path("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
         }
     }
 }

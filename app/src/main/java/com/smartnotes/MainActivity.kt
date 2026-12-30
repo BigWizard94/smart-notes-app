@@ -1,11 +1,6 @@
 package com.smartnotes
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.media.AudioFormat
-import android.media.AudioRecord
-import android.media.MediaRecorder
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import androidx.activity.ComponentActivity
@@ -39,7 +34,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -149,52 +143,16 @@ fun CyberpunkTheme(content: @Composable () -> Unit) {
 fun SmartNotesScreen(apiKey: String, modelName: String, noteDao: NoteDao, settingsManager: SettingsManager, onOpenSettings: () -> Unit) {
     var note by remember { mutableStateOf("") }
     var aiResponse by remember { mutableStateOf("> AI Assistant standing by...") }
-    var isRecording by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val savedNotes by noteDao.getAllNotes().collectAsState(initial = emptyList())
-    val offlineMode by settingsManager.offlineModeFlow.collectAsState(initial = false)
     val scrollState = rememberScrollState()
 
-    val whisperEngine = remember { WhisperEngine(context).apply { initializeBrain() } }
 
     val speechRecognizerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == ComponentActivity.RESULT_OK) {
             val spokenText = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.get(0) ?: ""
             note = if (note.isEmpty()) spokenText else "$note $spokenText"
-        }
-    }
-
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-        if (!isGranted) aiResponse = "> ERROR: MICROPHONE PERMISSION REQUIRED FOR OFFLINE AI."
-    }
-
-    fun startOfflineRecording() {
-        scope.launch(Dispatchers.IO) {
-            isRecording = true
-            aiResponse = "> [LOCAL AI]: RECORDING HARDWARE MIC... SPEAK NOW (5s)"
-            try {
-                val bufferSize = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-                if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                    val recorder = AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufferSize)
-                    recorder.startRecording()
-                    val audioData = ByteArray(16000 * 2 * 5) // 5 seconds of 16kHz 16-bit PCM
-                    var offset = 0
-                    while (offset < audioData.size) {
-                        val read = recorder.read(audioData, offset, audioData.size - offset)
-                        if (read < 0) break
-                        offset += read
-                    }
-                    recorder.stop()
-                    recorder.release()
-                    aiResponse = "> [LOCAL AI]: PROCESSING RAW AUDIO OFFLINE..."
-                    val transcription = whisperEngine.transcribeOffline(audioData)
-                    note = if (note.isEmpty()) transcription else "$note $transcription"
-                    aiResponse = "> [LOCAL AI]: AUDIO PROCESSED SECURELY."
-                }
-            } catch (e: Exception) {
-                aiResponse = "> [LOCAL AI]: ENGINE ERROR -> ${e.message}"
-            } finally { isRecording = false }
         }
     }
 
@@ -219,21 +177,14 @@ fun SmartNotesScreen(apiKey: String, modelName: String, noteDao: NoteDao, settin
 
         Button(
             onClick = {
-                if (isRecording) return@Button
-                if (offlineMode) {
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                        startOfflineRecording()
-                    } else { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) }
-                } else {
-                    speechRecognizerLauncher.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply { putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault()) })
-                }
+                speechRecognizerLauncher.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply { putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault()) })
             },
-            modifier = Modifier.fillMaxWidth().shadow(15.dp, spotColor = if (isRecording) Color.Red else Color(0xFFFF00FF)), 
-            colors = ButtonDefaults.buttonColors(containerColor = if (isRecording) Color.Red else Color(0xFFFF00FF))
+            modifier = Modifier.fillMaxWidth().shadow(15.dp, spotColor = Color(0xFFFF00FF)),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF00FF))
         ) {
             Icon(Icons.Filled.Mic, contentDescription = "Voice", tint = Color.Black)
             Spacer(modifier = Modifier.width(8.dp))
-            Text(if (isRecording) "RECORDING IN PROGRESS..." else "INITIALIZE VOICE CAPTURE", color = Color.Black, fontFamily = FontFamily.Monospace)
+            Text("INITIALIZE VOICE CAPTURE", color = Color.Black, fontFamily = FontFamily.Monospace)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
