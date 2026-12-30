@@ -1,0 +1,1 @@
+Updated the default Gemini model to gemini-3.5-flash-lite: Google retired gemini-2.5-flash (404 for new users). Installs with the old model saved are migrated automatically.

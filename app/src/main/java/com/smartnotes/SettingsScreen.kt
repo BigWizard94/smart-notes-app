@@ -33,7 +33,7 @@ fun SettingsScreen() {
     var modelName by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) { settingsManager.apiKeyFlow.collect { apiKey = it ?: "" } }
-    LaunchedEffect(Unit) { settingsManager.modelNameFlow.collect { modelName = it ?: "gemini-2.5-flash" } }
+    LaunchedEffect(Unit) { settingsManager.modelNameFlow.collect { modelName = it ?: "gemini-3.5-flash-lite" } }
 
     Column(
         modifier = Modifier.fillMaxSize().background(Color.Black).padding(16.dp).verticalScroll(rememberScrollState()),

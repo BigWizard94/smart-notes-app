@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
                 val settingsManager = remember { SettingsManager(context) }
                 val database = remember { NoteDatabase.getDatabase(context) }
                 val noteDao = database.noteDao()
-                val modelName by settingsManager.modelNameFlow.collectAsState(initial = "gemini-2.5-flash")
+                val modelName by settingsManager.modelNameFlow.collectAsState(initial = "gemini-3.5-flash-lite")
                 val apiKey by settingsManager.apiKeyFlow.collectAsState(initial = "")
                 var currentScreen by remember { mutableStateOf("home") }
 

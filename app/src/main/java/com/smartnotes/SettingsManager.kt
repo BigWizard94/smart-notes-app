@@ -18,7 +18,14 @@ class SettingsManager(private val context: Context) {
     }
 
     val apiKeyFlow: Flow<String> = context.dataStore.data.map { it[API_KEY] ?: "" }
-    val modelNameFlow: Flow<String> = context.dataStore.data.map { it[MODEL_NAME] ?: "gemini-2.5-flash" }
+    val modelNameFlow: Flow<String> = context.dataStore.data.map {
+        // gemini-2.5-flash was retired by Google (404 "no longer available
+        // to new users"); migrate any saved value to its replacement.
+        when (val saved = it[MODEL_NAME]) {
+            null, "gemini-2.5-flash" -> "gemini-3.5-flash-lite"
+            else -> saved
+        }
+    }
     val offlineModeFlow: Flow<Boolean> = context.dataStore.data.map { it[OFFLINE_MODE] ?: false }
 
     suspend fun saveApiKey(key: String) { context.dataStore.edit { it[API_KEY] = key } }
