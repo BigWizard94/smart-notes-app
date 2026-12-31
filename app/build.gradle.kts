@@ -13,8 +13,8 @@ android {
         applicationId = "com.smartnotes"  
         minSdk = 26  
         targetSdk = 34  
-        versionCode = 9
-        versionName = "2.0.7"
+        versionCode = 10
+        versionName = "2.0.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { 
             useSupportLibrary = true 
@@ -89,4 +89,6 @@ dependencies {
     ksp("androidx.room:room-compiler:2.6.1")
 
     implementation("androidx.datastore:datastore-preferences:1.0.0")
+
+    testImplementation("junit:junit:4.13.2")
 }

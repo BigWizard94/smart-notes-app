@@ -1,13 +1,15 @@
-Break free from corporate data harvesting and cloud subscriptions. Smart Notes is a 100% open-source, offline-capable productivity vault designed for power users, developers, and privacy advocates.
+Break free from corporate data harvesting and cloud subscriptions. Smart Notes is a 100% open-source, local notes app designed for power users, developers, and privacy advocates.
 
-Built entirely from a mobile terminal environment, Smart Notes combines voice capture with a completely decentralized AI architecture. Your data, your keys, your rules.
+Built entirely from a mobile terminal environment, Smart Notes combines voice capture with optional bring-your-own-key AI. Notes work fully with no account and no API key. Your data, your keys, your rules.
 
 <b>CORE FEATURES:</b>
 <ul>
-<li><b>Voice Capture:</b> Dictate notes using your device speech recognizer.</li>
+<li><b>Voice Capture:</b> Dictate notes using your device speech recognizer when one is installed; without one, the app says so and keeps your typed text.</li>
 <li><b>Bring Your Own Key (BYOK) Router:</b> Stop paying expensive monthly AI subscriptions. Plug in your own API keys for third-party services such as Groq, Google AI Studio, or OpenAI. Those services are non-free and have their own terms; nothing is sent to them unless you add a key and use the feature.</li>
-<li><b>Local Encrypted Vault:</b> All transcriptions, notes, and AI responses are secured inside a local SQLite Room Database. Your data never leaves your device unless you choose to export it.</li>
-<li><b>Generative Data Extraction:</b> Instantly command the AI to organize chaotic voice dumps, extract actionable to-dos, or query your previous notes as a personalized AI assistant.</li>
+<li><b>Encrypted Local Storage:</b> Note text and AI responses are AES-256-GCM encrypted at rest with an Android Keystore key. Your notes never leave your device unless you use an AI feature with your own key or export/backup them yourself.</li>
+<li><b>Real Backup:</b> Save all notes to a Markdown file you control.</li>
+<li><b>Provider Safety:</b> The AI provider is chosen from your key alone, so a key is never sent to the wrong service.</li>
+<li><b>Generative Data Extraction:</b> Instantly command the AI to organize chaotic voice dumps, extract actionable to-dos, or query your saved notes — QUERY AI ARCHIVES answers using them as context.</li>
 <li><b>Strictly Open Source:</b> Licensed under GPL-3.0. No proprietary trackers, no forced telemetry, and no ad SDKs.</li>
 </ul>
 <b>Developed by Bigwizard Media.</b> Empowering users with transparent, decentralized, and locally hosted toolkits.

@@ -13,6 +13,8 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -24,16 +26,19 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(noteDao: NoteDao) {
     val context = LocalContext.current
     val settingsManager = remember { SettingsManager(context) }
     val scope = rememberCoroutineScope()
 
-    var apiKey by remember { mutableStateOf("") }
-    var modelName by remember { mutableStateOf("") }
+    var apiKey by rememberSaveable { mutableStateOf("") }
+    var modelName by rememberSaveable { mutableStateOf("") }
+    val savedNotes by noteDao.getAllNotes().collectAsState(initial = emptyList())
 
-    LaunchedEffect(Unit) { settingsManager.apiKeyFlow.collect { apiKey = it ?: "" } }
-    LaunchedEffect(Unit) { settingsManager.modelNameFlow.collect { modelName = it ?: "gemini-3.5-flash-lite" } }
+    // Load saved values once only: collecting continuously overwrote the
+    // fields while typing and dropped/reordered fast-typed characters.
+    LaunchedEffect(Unit) { if (apiKey.isEmpty()) apiKey = settingsManager.apiKeyFlow.first() ?: "" }
+    LaunchedEffect(Unit) { if (modelName.isEmpty()) modelName = settingsManager.modelNameFlow.first() ?: "gemini-3.5-flash-lite" }
 
     Column(
         modifier = Modifier.fillMaxSize().background(Color.Black).padding(16.dp).verticalScroll(rememberScrollState()),
@@ -84,6 +89,9 @@ fun SettingsScreen() {
         )
 
 
+        Spacer(modifier = Modifier.height(8.dp))
+        Text("Provider is chosen from your key alone (AIza = Google, gsk_ = Groq, sk- = OpenAI). If the model ID does not belong to that provider, its default model is used, so your key is never sent to the wrong service. Notes work with no key at all.", color = Color.Gray, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+
         Spacer(modifier = Modifier.height(32.dp))
 
         Button(
@@ -102,10 +110,10 @@ fun SettingsScreen() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("LOCAL VAULT", color = Color.White, fontFamily = FontFamily.Monospace)
-                    Text("Export notes offline", color = Color.Gray, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                    Text("LOCAL NOTES BACKUP", color = Color.White, fontFamily = FontFamily.Monospace)
+                    Text("Save all ${savedNotes.size} note(s) to a Markdown file", color = Color.Gray, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
                 }
-                BackupVaultButton("=== SMART NOTES VAULT BACKUP ===\n\n(Note database hook coming in v2.1)")
+                BackupVaultButton(buildNotesBackup(savedNotes), savedNotes.size)
         }
     }
 }

@@ -4,7 +4,7 @@ Smart Notes is built with a "Privacy-First" philosophy. As a FOSS (Free and Open
 
 ## 🛡️ Data Handling
 * **Zero Telemetry:** This app does not contain trackers, analytics, or crash-reporting SDKs. We do not collect, store, or transmit any data about your usage.
-* **Offline Only:** All notes and recordings are stored locally on your device. No data is ever uploaded to a cloud server unless you manually share a file through an external app.
+* **Local-first:** Notes are stored locally on your device, AES-256-GCM encrypted at rest with an Android Keystore key. Notes work with no account and no API key. Nothing is sent anywhere unless you add your own AI provider key and use an AI feature (the note/query text then goes to that provider), or you export/backup/share a file yourself.
 * **No Proprietary Locks:** Your data is yours. We use standard Android file formats to ensure no vendor lock-in.
 
 ## 🎙️ Permissions Transparency
@@ -12,11 +12,12 @@ Smart Notes requests the following permissions only when necessary:
 
 | Permission | Purpose |
 | :--- | :--- |
-| `RECORD_AUDIO` | Required to create voice-to-text or audio notes. Audio is processed locally and is never sent to any external servers. |
-| `INTERNET` | Used strictly for optional network-based features (like syncing via user-defined paths or GitHub integration). The app remains fully functional offline. |
+| `INTERNET` | Used only for the optional bring-your-own-key AI features. The provider is chosen from your key prefix alone (AIza = Google, gsk_ = Groq, sk- = OpenAI), so your key is never sent to a different provider. Notes, voice capture, save, export, and backup work offline with no key. |
+
+Voice capture uses your device speech recognizer app via an Android intent; Smart Notes itself requests no microphone permission. If no recognizer is installed, voice capture reports that and keeps your typed text.
 
 ## 💾 Backup Security
-The app utilizes the standard `android:allowBackup` feature to help you preserve your data during device migrations. Please be aware that if you have Google Cloud Backup enabled on your device, your local database may be included in your system backups.
+Android Auto Backup is disabled (`android:allowBackup="false"`), so the note database is not included in system/cloud backups. Use the in-app BACKUP button to save all notes to a Markdown file you control; that file is plaintext, so store it somewhere safe.
 
 ## 📜 License
 This project is licensed under the **GNU General Public License v3.0 (GPLv3)**, ensuring that the software remains free and open for everyone to inspect, modify, and share.

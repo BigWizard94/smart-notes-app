@@ -14,9 +14,13 @@ interface NoteDao {
 
     @Delete
     suspend fun deleteNote(note: Note)
+
+    @Update
+    suspend fun updateNote(note: Note)
 }
 
 @Database(entities = [Note::class], version = 1, exportSchema = false)
+@TypeConverters(NoteCryptoConverters::class)
 abstract class NoteDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
 
