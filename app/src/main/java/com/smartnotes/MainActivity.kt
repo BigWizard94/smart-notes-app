@@ -39,6 +39,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -71,7 +72,11 @@ class MainActivity : ComponentActivity() {
                     val prefs = context.getSharedPreferences("smartnotes_migration", android.content.Context.MODE_PRIVATE)
                     if (!prefs.getBoolean("notes_encrypted_v1", false)) {
                         withContext(Dispatchers.IO) {
-                            noteDao.getAllNotes().first().forEach { noteDao.updateNote(it) }
+                            noteDao.getAllNotes().first().forEach {
+                                noteDao.updateNote(it.copy(
+                                    originalText = NoteCrypto.encrypt(NoteCrypto.decrypt(it.originalText)),
+                                    aiResponse = NoteCrypto.encrypt(NoteCrypto.decrypt(it.aiResponse))))
+                            }
                             try { database.openHelper.writableDatabase.execSQL("VACUUM") } catch (e: Exception) { }
                         }
                         prefs.edit().putBoolean("notes_encrypted_v1", true).apply()
@@ -163,7 +168,7 @@ fun SmartNotesScreen(apiKey: String, modelName: String, noteDao: NoteDao, settin
     var editingNoteId by rememberSaveable { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val savedNotes by noteDao.getAllNotes().collectAsState(initial = emptyList())
+    val savedNotes by noteDao.getAllNotes().map { notes -> notes.map { it.copy(originalText = NoteCrypto.decrypt(it.originalText), aiResponse = NoteCrypto.decrypt(it.aiResponse)) } }.collectAsState(initial = emptyList())
     val scrollState = rememberScrollState()
 
 
@@ -255,8 +260,8 @@ fun SmartNotesScreen(apiKey: String, modelName: String, noteDao: NoteDao, settin
         Spacer(modifier = Modifier.height(8.dp))
         
         Button(onClick = { scope.launch { if (note.isNotBlank()) {
-            if (editingNoteId != 0) noteDao.updateNote(Note(id = editingNoteId, originalText = note, aiResponse = aiResponse))
-            else noteDao.insertNote(Note(originalText = note, aiResponse = aiResponse))
+            if (editingNoteId != 0) noteDao.updateNote(Note(id = editingNoteId, originalText = NoteCrypto.encrypt(note), aiResponse = NoteCrypto.encrypt(aiResponse)))
+            else noteDao.insertNote(Note(originalText = NoteCrypto.encrypt(note), aiResponse = NoteCrypto.encrypt(aiResponse)))
             note = ""; editingNoteId = 0; aiResponse = "> SAVED. Note text is AES-GCM encrypted on this device."
         } } }, modifier = Modifier.fillMaxWidth().shadow(10.dp, spotColor = Color(0xFF00FFCC)), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FFCC))) { Text(if (editingNoteId != 0) "ENCRYPT & UPDATE NOTE" else "ENCRYPT & SAVE NOTE", color = Color.Black, fontFamily = FontFamily.Monospace) }
 
@@ -279,7 +284,7 @@ fun SmartNotesScreen(apiKey: String, modelName: String, noteDao: NoteDao, settin
         savedNotes.forEach { savedNote ->
             NoteCard(savedNote,
                 onEdit = { note = savedNote.originalText; aiResponse = savedNote.aiResponse; editingNoteId = savedNote.id },
-                onDelete = { scope.launch { noteDao.deleteNote(savedNote) } })
+                onDelete = { scope.launch { noteDao.deleteNoteById(savedNote.id) } })
         }
         Spacer(modifier = Modifier.height(32.dp))
     }

@@ -15,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -33,7 +34,7 @@ fun SettingsScreen(noteDao: NoteDao) {
 
     var apiKey by rememberSaveable { mutableStateOf("") }
     var modelName by rememberSaveable { mutableStateOf("") }
-    val savedNotes by noteDao.getAllNotes().collectAsState(initial = emptyList())
+    val savedNotes by noteDao.getAllNotes().map { notes -> notes.map { it.copy(originalText = NoteCrypto.decrypt(it.originalText), aiResponse = NoteCrypto.decrypt(it.aiResponse)) } }.collectAsState(initial = emptyList())
 
     // Load saved values once only: collecting continuously overwrote the
     // fields while typing and dropped/reordered fast-typed characters.

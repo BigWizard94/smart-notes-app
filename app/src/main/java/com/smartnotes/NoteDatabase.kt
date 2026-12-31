@@ -12,15 +12,14 @@ interface NoteDao {
     @Query("SELECT * FROM notes ORDER BY timestamp DESC")
     fun getAllNotes(): Flow<List<Note>>
 
-    @Delete
-    suspend fun deleteNote(note: Note)
+    @Query("DELETE FROM notes WHERE id = :id")
+    suspend fun deleteNoteById(id: Int)
 
     @Update
     suspend fun updateNote(note: Note)
 }
 
 @Database(entities = [Note::class], version = 1, exportSchema = false)
-@TypeConverters(NoteCryptoConverters::class)
 abstract class NoteDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
 
