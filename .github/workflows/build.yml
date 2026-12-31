@@ -23,7 +23,7 @@ jobs:
       # in-repo Gradle wrapper, no downloaded model asset and no signing
       # secrets. If this passes, the fdroiddata build recipe should too.
       - name: Build debug and unsigned release APKs
-        run: ./gradlew assembleDebug assembleRelease --stacktrace
+        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --stacktrace
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
