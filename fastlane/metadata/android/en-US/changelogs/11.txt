@@ -1,0 +1,1 @@
+Voice capture now works with third-party speech recognizers (removed the Android 11 package-visibility check that hid them); legacy plaintext is truncated from the database WAL after the encryption migration; EXPORT NOTES button is full-width with a visible label.

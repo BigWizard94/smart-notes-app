@@ -70,16 +70,30 @@ class MainActivity : ComponentActivity() {
                 // VACUUM so old plaintext pages leave the database file.
                 LaunchedEffect(Unit) {
                     val prefs = context.getSharedPreferences("smartnotes_migration", android.content.Context.MODE_PRIVATE)
-                    if (!prefs.getBoolean("notes_encrypted_v1", false)) {
+                    if (!prefs.getBoolean("notes_encrypted_v1", false) ||
+                        !prefs.getBoolean("wal_truncated_v1", false)) {
                         withContext(Dispatchers.IO) {
-                            noteDao.getAllNotes().first().forEach {
-                                noteDao.updateNote(it.copy(
-                                    originalText = NoteCrypto.encrypt(NoteCrypto.decrypt(it.originalText)),
-                                    aiResponse = NoteCrypto.encrypt(NoteCrypto.decrypt(it.aiResponse))))
+                            if (!prefs.getBoolean("notes_encrypted_v1", false)) {
+                                noteDao.getAllNotes().first().forEach {
+                                    noteDao.updateNote(it.copy(
+                                        originalText = NoteCrypto.encrypt(NoteCrypto.decrypt(it.originalText)),
+                                        aiResponse = NoteCrypto.encrypt(NoteCrypto.decrypt(it.aiResponse))))
+                                }
+                                try { database.openHelper.writableDatabase.execSQL("VACUUM") } catch (e: Exception) { }
                             }
-                            try { database.openHelper.writableDatabase.execSQL("VACUUM") } catch (e: Exception) { }
+                            // Truncate the WAL so legacy plaintext pages from
+                            // before the encryption migration do not remain
+                            // in note_database-wal.
+                            try {
+                                database.openHelper.writableDatabase
+                                    .query("PRAGMA wal_checkpoint(TRUNCATE)")
+                                    .use { it.moveToFirst() }
+                            } catch (e: Exception) { }
                         }
-                        prefs.edit().putBoolean("notes_encrypted_v1", true).apply()
+                        prefs.edit()
+                            .putBoolean("notes_encrypted_v1", true)
+                            .putBoolean("wal_truncated_v1", true)
+                            .apply()
                     }
                 }
 
@@ -209,11 +223,12 @@ fun SmartNotesScreen(apiKey: String, modelName: String, noteDao: NoteDao, settin
             onClick = {
                 try {
                     val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply { putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault()) }
-                    if (intent.resolveActivity(context.packageManager) == null) {
-                        aiResponse = "> VOICE CAPTURE UNAVAILABLE: no speech recognizer is installed on this device. Your typed text is safe — keep typing instead."
-                    } else {
-                        speechRecognizerLauncher.launch(intent)
-                    }
+                    // Do not pre-check with resolveActivity(): since
+                    // Android 11 package visibility hides recognizers not
+                    // declared in <queries>. Launch directly and let the
+                    // ActivityNotFoundException catch below handle devices
+                    // with no recognizer, preserving typed text.
+                    speechRecognizerLauncher.launch(intent)
                 } catch (e: ActivityNotFoundException) {
                     aiResponse = "> VOICE CAPTURE UNAVAILABLE: no speech recognizer is installed on this device. Your typed text is safe — keep typing instead."
                 }
@@ -267,18 +282,17 @@ fun SmartNotesScreen(apiKey: String, modelName: String, noteDao: NoteDao, settin
 
         Spacer(modifier = Modifier.height(24.dp))
         
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("> SAVED_NOTES (ENCRYPTED)", style = MaterialTheme.typography.headlineSmall, color = Color.Green)
-            Button(onClick = {
-                var exportText = "SMART NOTES EXPORT\n========================\n\n"
-                savedNotes.forEach { savedNote -> exportText += "Original: ${savedNote.originalText}\nAI: ${savedNote.aiResponse}\n\n" }
-                val sendIntent = Intent().apply { action = Intent.ACTION_SEND; putExtra(Intent.EXTRA_TEXT, exportText); type = "text/plain" }
-                context.startActivity(Intent.createChooser(sendIntent, "Export notes to..."))
-            }, colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray)) { 
-                Icon(Icons.Filled.Share, contentDescription = "Export", tint = Color.Green)
-                Spacer(modifier = Modifier.width(4.dp))
-                Text("EXPORT", color = Color.Green, fontFamily = FontFamily.Monospace) 
-            }
+        Text("> SAVED_NOTES (ENCRYPTED)", style = MaterialTheme.typography.headlineSmall, color = Color.Green)
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(onClick = {
+            var exportText = "SMART NOTES EXPORT\n========================\n\n"
+            savedNotes.forEach { savedNote -> exportText += "Original: ${savedNote.originalText}\nAI: ${savedNote.aiResponse}\n\n" }
+            val sendIntent = Intent().apply { action = Intent.ACTION_SEND; putExtra(Intent.EXTRA_TEXT, exportText); type = "text/plain" }
+            context.startActivity(Intent.createChooser(sendIntent, "Export notes to..."))
+        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray)) {
+            Icon(Icons.Filled.Share, contentDescription = "Export", tint = Color.Green)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("EXPORT NOTES", color = Color.Green, fontFamily = FontFamily.Monospace, maxLines = 1)
         }
         Spacer(modifier = Modifier.height(8.dp))
         savedNotes.forEach { savedNote ->
